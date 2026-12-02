@@ -1720,9 +1720,24 @@ static void dial_confirm(void) {
   }
 }
 
+// "+ New timer" dial button scheme: a short SELECT confirms (starts) right
+// away and a short BACK leaves the dial (discarding the draft) from any field;
+// a long SELECT moves focus to the next field, wrapping second -> hour, so
+// every field stays reachable. There's no long-BACK "previous field": the
+// firmware ignores long/raw BACK subscriptions from third-party apps (holding
+// BACK force-quits the app instead). The existing-timer duration edit keeps
+// the step-through scheme below (short SELECT/BACK walk the fields).
+static bool dial_is_new_flow(void) {
+  return s_detail_style == DSTYLE_LONG_NEW && !s_dial_existing_duration_edit;
+}
+
 static void dial_select(ClickRecognizerRef rec, void *ctx) {
   idle_reset();
   dial_touch_enable(true);
+  if (dial_is_new_flow()) {
+    dial_confirm();
+    return;
+  }
   if (s_dial_field < 2) {
     s_dial_field++;
     if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
@@ -1749,7 +1764,7 @@ static void dial_back(ClickRecognizerRef rec, void *ctx) {
     }
     return;
   }
-  if (s_dial_field > 0) {
+  if (s_dial_field > 0 && !dial_is_new_flow()) {
     s_dial_field--;
     if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
     return;
@@ -1788,6 +1803,13 @@ static void dial_down_long_end(ClickRecognizerRef rec, void *ctx) {
 }
 
 static void dial_select_long(ClickRecognizerRef rec, void *ctx) {
+  if (dial_is_new_flow()) {
+    idle_reset();
+    dial_touch_enable(true);
+    s_dial_field = (s_dial_field + 1) % 3;
+    if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
+    return;
+  }
   if (s_detail_style != DSTYLE_LONG_EXISTING || s_dial_existing_duration_edit) { return; }
   idle_reset();
   open_delete_confirm(DELCONF_ACTION);

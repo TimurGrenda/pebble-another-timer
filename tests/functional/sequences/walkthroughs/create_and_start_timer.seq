@@ -32,12 +32,12 @@ TAP select
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_dial_default
 
-# UP/DOWN adjust the focused field; SELECT advances hour -> minute -> second
-# and, once on the last field, confirms instead of advancing further.
+# UP/DOWN adjust the focused field; a long SELECT moves focus right
+# (minute -> second), a short SELECT confirms from any field.
 TAP up
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_minute_adjusted
-TAP select
+LONGPRESS select 1
 TAP up
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_seconds_adjusted
