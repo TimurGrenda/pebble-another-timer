@@ -16,15 +16,19 @@ TAP select
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_dial_default
 
-# dial_back() walks fields backward one at a time (minute -> hour) before
-# actually popping the dial - it only exits once already on the first
-# (hour) field. The dial defaults to the minute field focused, so this
-# needs two BACK presses: one to reach the hour field, one more to exit -
-# live-verified (a single BACK only moved focus to the hour field, leaving
-# the dial still open).
-TAP back
+# In the new-timer dial a double BACK moves focus one field left, wrapping
+# hour -> second (minute -> hour -> second -> minute here); it never leaves
+# the dial. A double BACK has to be one CLI call - two separate TAPs are too
+# far apart to count as a double-click. (There's no long-BACK equivalent: the
+# firmware doesn't let an app override a long BACK press.)
+CMD emu-button click back --repeat 2 --interval 100
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_dial_hour_field_focused
+CMD emu-button click back --repeat 2 --interval 100
+CMD emu-button click back --repeat 2 --interval 100
+# A single BACK leaves the dial (discarding the draft) straight from the
+# minute field - no stepping back through the hour field first. SLEEP covers
+# the ~300 ms multi-click wait before the firmware delivers a single BACK.
 TAP back
 SLEEP 1
 APPMSG --int 10031=0 --string 10029="12:00"

@@ -1720,9 +1720,27 @@ static void dial_confirm(void) {
   }
 }
 
+// "+ New timer" dial button scheme: a short SELECT confirms (starts) right
+// away and a single BACK leaves the dial (discarding the draft) from any
+// field; a double BACK moves focus one field left (second -> minute -> hour,
+// wrapping hour -> second so every field stays reachable). A long BACK can't
+// be used for this: the firmware ignores long/raw BACK subscriptions from
+// third-party apps (holding BACK force-quits the app instead). With the
+// double-click subscribed, the firmware delivers a single BACK only after its
+// multi-click timeout (~300 ms) has passed without a second press.
+// The existing-timer duration edit keeps the step-through scheme below
+// (short SELECT/BACK walk the fields).
+static bool dial_is_new_flow(void) {
+  return s_detail_style == DSTYLE_LONG_NEW && !s_dial_existing_duration_edit;
+}
+
 static void dial_select(ClickRecognizerRef rec, void *ctx) {
   idle_reset();
   dial_touch_enable(true);
+  if (dial_is_new_flow()) {
+    dial_confirm();
+    return;
+  }
   if (s_dial_field < 2) {
     s_dial_field++;
     if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
@@ -1749,7 +1767,7 @@ static void dial_back(ClickRecognizerRef rec, void *ctx) {
     }
     return;
   }
-  if (s_dial_field > 0) {
+  if (s_dial_field > 0 && !dial_is_new_flow()) {
     s_dial_field--;
     if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
     return;
@@ -1793,12 +1811,27 @@ static void dial_select_long(ClickRecognizerRef rec, void *ctx) {
   open_delete_confirm(DELCONF_ACTION);
 }
 
+static void dial_back_double(ClickRecognizerRef rec, void *ctx) {
+  idle_reset();
+  dial_touch_enable(true);
+  if (!dial_is_new_flow()) { return; }   // only subscribed in the new-timer flow
+  s_dial_field = (s_dial_field + 2) % 3;  // one field left, hour wraps to second
+  if (s_dial_layer) { layer_mark_dirty(s_dial_layer); }
+}
+
+// Re-run by the firmware each time the dial window becomes the top window, and
+// open_dial_window() sets s_detail_style/s_dial_existing_duration_edit before
+// pushing it, so the subscriptions below always match the current flow.
 static void dial_click_config(void *ctx) {
   window_single_click_subscribe(BUTTON_ID_SELECT, dial_select);
   window_single_click_subscribe(BUTTON_ID_BACK, dial_back);
   window_single_click_subscribe(BUTTON_ID_UP, dial_up);
   window_single_click_subscribe(BUTTON_ID_DOWN, dial_down);
-  window_long_click_subscribe(BUTTON_ID_SELECT, 700, dial_select_long, NULL);
+  if (dial_is_new_flow()) {
+    window_multi_click_subscribe(BUTTON_ID_BACK, 2, 2, 0, false, dial_back_double);
+  } else {
+    window_long_click_subscribe(BUTTON_ID_SELECT, 700, dial_select_long, NULL);
+  }
   window_long_click_subscribe(BUTTON_ID_UP, 200, dial_up_long_begin, dial_up_long_end);
   window_long_click_subscribe(BUTTON_ID_DOWN, 200, dial_down_long_begin, dial_down_long_end);
 }

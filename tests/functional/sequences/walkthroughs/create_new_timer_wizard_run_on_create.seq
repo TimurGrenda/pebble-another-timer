@@ -23,7 +23,8 @@ TAP select
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_dial_default
 TAP up
-TAP select
+CMD emu-button click back --repeat 2 --interval 100
+CMD emu-button click back --repeat 2 --interval 100
 TAP up
 TAP select
 APPMSG --int 10031=0 --string 10029="12:00"

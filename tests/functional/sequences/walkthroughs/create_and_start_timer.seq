@@ -32,12 +32,15 @@ TAP select
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_dial_default
 
-# UP/DOWN adjust the focused field; SELECT advances hour -> minute -> second
-# and, once on the last field, confirms instead of advancing further.
+# UP/DOWN adjust the focused field; a double BACK moves focus one field
+# left, wrapping hour -> second (so minute -> hour -> second here); a short
+# SELECT confirms from any field. A double BACK has to be one CLI call - two
+# separate TAPs are too far apart to count as a double-click.
 TAP up
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_minute_adjusted
-TAP select
+CMD emu-button click back --repeat 2 --interval 100
+CMD emu-button click back --repeat 2 --interval 100
 TAP up
 APPMSG --int 10031=0 --string 10029="12:00"
 SCREENSHOT duration_seconds_adjusted
