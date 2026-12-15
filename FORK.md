@@ -25,6 +25,7 @@ dropped, reworded or sent upstream as a PR on its own.
 | `FIX: First UP/DOWN press after launch is a no-op`      | On launch the MenuLayer cursor sat on row 0 ("+ New timer") while the highlight showed the first timer, so the first UP/DOWN did nothing when no timer was running (a running timer's 1 s tick re-synced it). Upstream bug. |
 | `FEAT: New-timer dial: short SELECT starts, short BACK exits` | In the "+ New timer" duration dial a short SELECT confirms/starts right away and a short BACK leaves the dial (draft discarded) from any field (field navigation is in the next commit). Existing-timer duration edit is unchanged. |
 | `FEAT: New-timer dial: double BACK moves to the previous field` | In the "+ New timer" dial a double BACK moves focus one field left (second -> minute -> hour, wrapping hour -> second so seconds stay reachable); replaces the long-SELECT navigation. Long BACK can't be used: PebbleOS ignores long/raw BACK subscriptions from third-party apps (holding BACK force-quits the app). A single BACK now fires after the ~300 ms double-click wait. |
+| `FEAT: Main list opens on "+ New timer"`                | On launch the first line ("+ New timer") is selected instead of the first timer below it, so SELECT right after opening starts a new timer and UP wraps to the last timer. |
 
 Keep this table up to date when adding or dropping a fork commit.
 

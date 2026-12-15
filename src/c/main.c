@@ -3844,14 +3844,11 @@ static void window_load(Window *w) {
   s_main_bottom_bar_layer = layer_create(bottom_bar_rect_for_bounds(bounds));
   layer_set_update_proc(s_main_bottom_bar_layer, main_bottom_bar_update_proc);
   layer_add_child(root, s_main_bottom_bar_layer);
-  s_menu_selected_timer_idx = (s_count > 0) ? s_order[0] : -1;
+  // Always open on the first line, "+ New timer", whatever timers exist.
+  s_menu_selected_timer_idx = -1;
   s_menu_visual_valid = false;
-  // Put the MenuLayer's own cursor on the same row as the logical selection.
-  // Row 0 is "+ New timer", so the first timer's primary row is row 1 - leaving
-  // the cursor on row 0 while the highlight shows the first timer made the
-  // first DOWN press a no-op (0 -> 1 lands on the already-selected timer).
-  // While a timer runs, tick_cb's reload_ui() re-anchors it within a second,
-  // which is why this only showed up with nothing running.
+  // Put the MenuLayer's own cursor on the same row as the logical selection,
+  // so the first UP/DOWN press moves from it rather than being a no-op.
   int initial_row = (s_menu_selected_timer_idx == -1)
     ? ml_row_for_new(s_menu_selected_timer_idx)
     : ml_row_for_timer_primary(s_menu_selected_timer_idx, s_menu_selected_timer_idx);
